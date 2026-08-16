@@ -25,6 +25,24 @@ That is the split that makes the framework portable: the source system's 3,436
 lines were mostly sixteen concrete abilities and their VFX. What was reusable was
 the ~250 lines deciding *when* they were allowed to happen.
 
+## Install
+
+The repository is private, so whoever installs it needs access to
+`repo.billbert.co`.
+
+As a submodule, if you want `git pull` to bring updates:
+
+```bash
+git submodule add git@repo.billbert.co:yalt/AbilityKit.git addons/AbilityKit
+```
+
+Or copy the folder into `res://addons/AbilityKit/`. There is no build step and no
+dependencies, so a plain copy works exactly as well and is easier to edit in
+place — which the porting caveats below assume you may want to.
+
+If you already committed the folder inline, `git rm -r --cached addons/AbilityKit`
+first; `git submodule add` refuses a path that is already in the index.
+
 ## API
 
 ```csharp
