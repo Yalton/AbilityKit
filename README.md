@@ -13,7 +13,7 @@ Dependency-free, and Godot-free in fact — nothing here has `using Godot`.
 | `AbilityTypes.cs` | `AbilityDef`, `CastRejection`, `CastEndReason`, `CooldownFinished`, `CastEnded`. |
 | `AbilityRuntime.cs` | `AbilityRuntime` — slots, cooldowns, charges and streams. |
 
-No `Log.cs`: nothing here logs.
+No `Log.cs`: the only output is the one-time liveness marker.
 
 ## Scope
 
@@ -27,21 +27,49 @@ the ~250 lines deciding *when* they were allowed to happen.
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/AbilityKit.git addons/AbilityKit
+git submodule add git@repo.billbert.co:artifactory/AbilityKit.git addons/AbilityKit
 ```
 
-Or copy the folder into `res://addons/AbilityKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/AbilityKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/AbilityKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+No autoload and no setup step. Create one `AbilityRuntime` per caster and drive it
+from that caster's frame loop:
+
+```csharp
+using Godot;
+using AbilityKit;
+
+public partial class Caster : Node
+{
+    private readonly AbilityRuntime _abilities = new();   // first one prints "[AbilityKit] live"
+    private float _mana = 100f;
+
+    public override void _Ready()
+    {
+        _abilities.Equip(0, new AbilityDef("bolt", ResourceCost: 25f, CooldownSeconds: 5f));
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Input.IsActionJustPressed("ui_accept")
+            && _abilities.TryCast(0, _mana, out var spend) == CastRejection.Accepted)
+        {
+            _mana -= spend;
+            GD.Print("bolt!");
+        }
+        _mana -= _abilities.Tick(delta, _mana, out _, out _);
+    }
+}
+```
+
+Running the game prints `[AbilityKit] live` once, when the first `AbilityRuntime`
+is created. The kit has no Godot dependency, so it writes the marker with
+`Console.WriteLine`, which lands on the same stdout as `GD.Print`.
 
 ## API
 

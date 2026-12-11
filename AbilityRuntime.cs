@@ -30,6 +30,16 @@ public sealed class AbilityRuntime
 
     private readonly Dictionary<int, SlotState> _slots = new();
 
+    private static int _announced;
+
+    /// <summary>Creates an empty runtime. The first one in a process prints the liveness marker.</summary>
+    public AbilityRuntime()
+    {
+        // Plain stdout, not GD.Print: the kit has no Godot dependency.
+        if (System.Threading.Interlocked.Exchange(ref _announced, 1) == 0)
+            Console.WriteLine("[AbilityKit] live");
+    }
+
     private SlotState StateFor(int slot)
     {
         if (!_slots.TryGetValue(slot, out var state))

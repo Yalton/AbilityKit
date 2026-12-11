@@ -1,0 +1,20 @@
+name: AbilityKit
+ecosystem: godot-csharp
+version: 0.1.0
+summary: "Ability cooldowns, resource gates, interruptible charge-ups and held streams, per slot."
+replaces:
+  - "ability cooldown timers per slot or hotbar key"
+  - "checking whether an ability can be cast (cooldown, resource, already casting)"
+  - "charge-up casts that can be interrupted by damage"
+  - "held or channelled abilities that drain a resource while active"
+install: "git submodule add git@repo.billbert.co:artifactory/AbilityKit.git addons/AbilityKit"
+setup: []
+entry:
+  - "AbilityRuntime"
+  - "AbilityRuntime.Equip"
+  - "AbilityRuntime.TryCast"
+  - "AbilityRuntime.Tick"
+liveness: "[AbilityKit] live"
+docs: README.md
+example: README.md#wiring
+test: "godot --headless --path ../AbilityKit.demo -- --smoke"
